@@ -1,4 +1,4 @@
-# Construction Site Management UI
+# Construction Site UI
 
 A responsive, and feature-rich frontend application built with Angular. This application provides the user interface for managing construction site operations, including dashboards, machinery management, expenses reports, and member management. It communicates with a dedicated .NET backend API to handle all data and business logic. 
 ---
