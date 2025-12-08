@@ -1,59 +1,65 @@
-# Site
+# Construction Site Management UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.10.
+A responsive, and feature-rich frontend application built with Angular. This application provides the user interface for managing construction site operations, including dashboards, machinery management, expenses reports, and member management. It communicates with a dedicated .NET backend API to handle all data and business logic. 
+---
 
-## Development server
+> 🔩 **Backend API:** This frontend is designed to work with its dedicated .NET API. You can find the backend repository here:
+> **[Construction Site Backend API](https://github.com/Sagar-BCS/Construction_Site_BackEnd)**
 
-To start a local development server, run:
+## ✨ Features
 
-```bash
-ng serve
-```
+- **Role-Based UI:** The user interface dynamically adapts to the logged-in user's role, showing only the relevant components and data.
+- **Dynamic Dashboards:** Provides at-a-glance information about site status, work schedules, and attendance.
+- **Machinery Management:** A complete module for adding, viewing, and managing the machinery.
+- **Expense Management:** Users can submit expense reports, including file uploads for receipts, through an modal based interface.
+- **Member Management:** A secure section for Admins to view, add, and edit user details and site assignments.
+- **Responsive Design:** Built with Bootstrap to ensure a seamless experience on both desktop and mobile devices.
+- **Lazy Loading:** Feature modules are lazy-loaded to improve initial application performance.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🛠️ Tech Stack
 
-## Code scaffolding
+- **Framework:** Angular 19
+- **State Management:** RxJS for reactive data streams.
+- **UI Framework:** Bootstrap 5 & NG-Bootstrap for modals and components.
+- **Language:** TypeScript
+- **Styling:** CSS / SCSS
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## 🚀 Getting Started
 
-```bash
-ng generate component component-name
-```
+This section guides you through setting up and running the project locally.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Prerequisites
 
-```bash
-ng generate --help
-```
+- [Node.js](https://nodejs.org/)
+- [Angular CLI 19](https://v19.angular.dev/tools/cli)
+- A running instance of the **[backend API](https://github.com/Sagar-BCS/Construction_Site_BackEnd)**.
 
-## Building
+### Installation & Setup
 
-To build the project run:
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/[Your-GitHub-Username]/[Your-Frontend-Repo-Name].git
+    cd [Your-Frontend-Repo-Name]
+    ```
 
-```bash
-ng build
-```
+2.  **Install dependencies:**
+    This command will download all the required packages defined in `package.json`.
+    ```bash
+    npm install
+    ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+3.  **Configure the API Endpoint:**
+    The application needs to know the URL of the backend API. 
+    -   Open the file `src\environments\environment.development.ts`.
+    -   Update the `apiUrl` and `noApiUrl` variable to point to your locally running backend instance (usually `https://localhost:7123`).
 
-## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+4.  **Run the development server:**
+    ```bash
+    ng serve
+    ```
+    Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
 
-```bash
-ng test
-```
+## 📂 Project Structure
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The project follows the standard Angular CLI structure and is organized by feature modules for scalability and maintainability.
