@@ -1,0 +1,38 @@
+<form [formGroup]="contractorForm" (ngSubmit)="onSubmit()">
+    <div class="mb-3">
+        <label for="contractorName" class="form-label">Contractor Name <span class="text-danger">*</span></label>
+        <input type="text" id="contractorName" class="form-control" formControlName="contractorName">
+        <ng-container *ngIf="contractorForm.get('contractorName') as control">
+            <div *ngIf="control.touched || control.dirty" class="form-text text-danger">
+                <div *ngIf="control.hasError('required')">
+                    Contractor Name Is Required
+                </div>
+                <div *ngIf="control.hasError('minLength')">
+                    Contractor Name should be larger than 3 lettters
+                </div>
+            </div>
+        </ng-container>
+    </div>
+    <div class="mb-3">
+        <label for="company" class="form-label">Company (Optional)</label>
+        <input type="text" id="company" class="form-control" formControlName="company">
+    </div>
+    <div class="mb-3">
+        <label for="phoneNumber" class="form-label">Phone Number (Optional)</label>
+        <input type="text" id="phoneNumber" class="form-control" formControlName="phoneNumber"
+            placeholder="10-digit number">
+        <ng-container *ngIf="contractorForm.get('phoneNumber') as control">
+            <div *ngIf="control.touched || control.dirty" class="form-text text-danger">
+                <div *ngIf="control.hasError('pattern')">
+                    Mobile Number Should Be 10 Digit
+                </div>
+            </div>
+        </ng-container>
+        
+
+    </div>
+    <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">{{ contractorToEdit ? 'Save Changes' : 'Save Contractor' }}</span>
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm"></span>
+    </button>
+</form>

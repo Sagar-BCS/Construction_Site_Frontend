@@ -1,0 +1,219 @@
+<div class="container-fluid mt-4">
+    <div *ngIf="isLoading" class="text-center p-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading worker data...</span>
+        </div>
+    </div>
+
+    <div *ngIf="!isLoading">
+        <h4>{{ isEditMode ? 'Edit Worker Profile' : 'Add New Worker' }}</h4>
+        <hr>
+        <form [formGroup]="workerForm" (ngSubmit)="onSubmit()">
+
+            <div class="card mb-4">
+                <div class="card-header">Personal & Work Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" class="form-control" formControlName="name">
+                            <ng-container *ngIf="workerForm.get('name') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        Full name is required.
+                                    </div>
+                                    <div *ngIf="control.hasError('minlength')">
+                                        Full name must be at least 2 characters.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <label for="lastName" class="form-label">Last Name <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="lastName" class="form-control" formControlName="lastName">
+                            <ng-container *ngIf="workerForm.get('lastName') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        First name is required.
+                                    </div>
+                                    <div *ngIf="control.hasError('minlength')">
+                                        First name must be at least 2 characters.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div> -->
+                        <div class="col-md-6">
+                            <label for="dateOfBirth" class="form-label">Date of Birth <span
+                                    class="text-danger">*</span></label>
+                            <input type="date" id="dateOfBirth" class="form-control" formControlName="dateOfBirth">
+                            <ng-container *ngIf="workerForm.get('dateOfBirth') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        Date of birth is required
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phoneNumber" class="form-label">Phone Number <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="phoneNumber" class="form-control" formControlName="phoneNumber"
+                                placeholder="10-digit number">
+                            <ng-container *ngIf="workerForm.get('phoneNumber') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        Phone number is required.
+                                    </div>
+                                    <div *ngIf="control.hasError('minlength')">
+                                        Please enter a valid 10-digit phone number.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="contractorId" class="form-label">Contractor / Subcontractor</label>
+                            <select id="contractorId" class="form-select" formControlName="contractorId">
+                                <option [ngValue]="null">Direct / Not Applicable</option>
+                                <option *ngFor="let c of (contractors$ | async)" [value]="c.contractorId">
+                                    {{ c.contractorName }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="subcategoryName" class="form-label">Skill Name</label>
+                            <app-subcategory-selector formControlName="subcategoryName"></app-subcategory-selector>
+                            <ng-container *ngIf="workerForm.get('subcategoryName') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('selectionError')">
+                                        Please select an item from the list, or type and select the "+ Create" option.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="workerCategory" class="form-label">Skill Level <span
+                                    class="text-danger">*</span></label>
+                            <select id="workerCategory" class="form-select" formControlName="workerCategory">
+                                <option [ngValue]="null" disabled>Select a category...</option>
+                                <option *ngFor="let cat of workerCategories" [ngValue]="cat.id">{{ cat.name }}</option>
+                            </select>
+                            <ng-container *ngIf="workerForm.get('workerCategory') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        Category is required
+                                    </div>
+
+                                </div>
+                            </ng-container>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="card mb-4">
+                <div class="card-header">ID & Bank Details (Optional)</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="idProofType" class="form-label">ID Proof Type</label>
+                            <input type="text" id="idProofType" class="form-control" formControlName="idProofType"
+                                placeholder="e.g., Aadhar Card">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="idProofNumber" class="form-label">ID Proof Number</label>
+                            <input type="text" id="idProofNumber" class="form-control" formControlName="idProofNumber">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="bankName" class="form-label">Bank Name</label>
+                            <input type="text" id="bankName" class="form-control" formControlName="bankName">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="bankAccountNumber" class="form-label">Bank Account Number</label>
+                            <input type="text" id="bankAccountNumber" class="form-control"
+                                formControlName="bankAccountNumber">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="bankIfscCode" class="form-label">Bank IFSC Code</label>
+                            <input type="text" id="bankIfscCode" class="form-control" formControlName="bankIfscCode">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="d-flex justify-content-end gap-2">
+                <a [routerLink]="appRoutes.WORKER" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                    <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update Worker' : 'Save Worker' }}</span>
+                    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status"></span>
+                </button>
+            </div>
+        </form>
+
+
+        <div class="card mt-4" *ngIf="isEditMode">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                Documents
+            </div>
+            <div class="card-body">
+                <div *ngIf="(documents$ | async) as documents; else loadingDocs">
+                    <ul *ngIf="documents.length > 0; else noDocs" class="list-group">
+                        <li *ngFor="let doc of documents"
+                            class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="material-icons align-middle me-2">description</i>
+                                <strong>{{ doc.documentType }}:</strong> {{ doc.fileName }}
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-secondary me-2"
+                                    (click)="downloadDocument(doc)">Download</button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                    (click)="deleteDocument(doc)">Delete</button>
+                            </div>
+                        </li>
+                    </ul>
+                    <ng-template #noDocs>
+                        <p class="text-muted">No documents have been uploaded for this worker.</p>
+                    </ng-template>
+                </div>
+                <ng-template #loadingDocs>
+                    <p>Loading documents...</p>
+                </ng-template>
+
+                <hr>
+                <h5>Upload New Document</h5>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <input type="file" #fileInput (change)="onFileSelected($event)" class="form-control">
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" placeholder="Document Type (e.g., Aadhar Card)" [(ngModel)]="documentType"
+                            [ngModelOptions]="{standalone: true}" class="form-control">
+                    </div>
+                    <div class="col-md-2">
+                        <button (click)="uploadDocument()" class="btn btn-primary w-100"
+                            [disabled]="!selectedFile || !documentType || isUploading">
+                            <span *ngIf="!isUploading">Upload</span>
+                            <span *ngIf="isUploading" class="spinner-border spinner-border-sm"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

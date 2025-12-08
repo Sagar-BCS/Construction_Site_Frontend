@@ -1,0 +1,42 @@
+
+.list-container {
+    height: 450px; 
+    overflow-y: auto;
+}
+
+
+.list-group-item-action {
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+
+.list-group-item.active {
+    background-color: #5085d3; 
+    color: white;
+    border-color: #5085d3;
+}
+
+
+.list-group-item.active .badge {
+    background-color: white !important;
+    color: #5085d3 !important;
+}
+
+
+.list-group-item:focus {
+    outline: none;
+    box-shadow: none;
+}
+.example-form {
+  min-width: 150px;
+  max-width: 500px;
+  width: 100%;
+}
+
+.example-full-width {
+  width: 100%;
+}
+
+
+

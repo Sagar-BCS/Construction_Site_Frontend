@@ -1,0 +1,40 @@
+
+
+<!-- <ul class="navbar-nav justify-content-start flex-grow-1 pe-3 pt-3">
+    @for (item of items; track $index) {
+    <li class="nav-item">
+        <a class="nav-link d-flex align-items-center ps-2" [routerLink]="item.route" routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }" data-bs-dismiss="offcanvas">
+            <mat-icon [fontIcon]="item.icon || 'work_off'"></mat-icon>
+            <span class="ms-2">{{ item.title }}</span>
+        </a>
+    </li>
+    }
+</ul> -->
+<nav class="sidebar-nav">
+  <ul class="nav flex-column">
+    <ng-container *ngFor="let item of items">
+      <!-- <li *ngIf="item.isHeader" class="nav-header">
+        {{ item.label }}
+      </li> -->
+
+      <li class="nav-item">
+        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }">
+          <i *ngIf="item.icon" class="material-icons align-middle me-2">{{ item.icon }}</i>
+          <span>{{ item.title }}</span>
+        </a>
+      </li>
+
+    </ng-container>
+  </ul>
+</nav>
+
+
+<div class="p-3 border-top d-md-none mt-auto">
+    <div class="d-flex justify-content-around">
+        <a  role="button" class="d-flex align-items-center text-decoration-none text-body">
+            <span class="material-icons me-2">logout</span>
+            <span class="align-items-center"(click)="logOut()">Logout</span>
+        </a>
+    </div>
+</div>

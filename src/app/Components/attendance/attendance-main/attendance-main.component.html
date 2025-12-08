@@ -1,0 +1,18 @@
+<div class="container-fluid py-3">
+  <div class="sticky-header-c">
+  <h4>Attendance</h4>
+  <hr>
+
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item" *ngIf="showMyReportTab">
+      <a class="nav-link" routerLink="my-report" routerLinkActive="active">My Report</a>
+    </li>
+    <li class="nav-item" *ngIf="showOthersReportTab">
+      <a class="nav-link" routerLink="others-reports" routerLinkActive="active">Team Overview</a>
+    </li>
+  </ul>
+  </div>
+
+
+  <router-outlet></router-outlet>
+</div>

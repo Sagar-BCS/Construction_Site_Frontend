@@ -1,0 +1,28 @@
+<div class="input-group">
+  <input
+    type="text"
+    class="form-control"
+    placeholder="Search for a Skill..."
+    [(ngModel)]="model"
+    [ngbTypeahead]="search"
+    [inputFormatter]="formatter"
+    (selectItem)="onSelect($event)"
+    [resultTemplate]="newItem"
+  />
+  <span *ngIf="isLoading" class="input-group-text">
+    <div class="spinner-border spinner-border-sm"></div>
+  </span>
+</div>
+
+
+<ng-template #newItem let-r="result" let-t="term">
+  <div *ngIf="r.subcategoryId === -1; else existingItem" class="add-new-item">
+    <i class="material-icons align-middle me-2">add_circle_outline</i>
+    Create new Skill: <strong>"{{ r.subcategoryName }}"</strong>
+  </div>
+
+  
+  <ng-template #existingItem>
+    <ngb-highlight [result]="r.subcategoryName" [term]="t"></ngb-highlight>
+  </ng-template>
+</ng-template>

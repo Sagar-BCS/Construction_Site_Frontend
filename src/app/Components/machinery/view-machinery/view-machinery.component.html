@@ -1,0 +1,61 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">All Machinery</h5>
+  <form [formGroup]="filterForm" class="d-flex align-items-center gap-2">
+    <input type="text" class="form-control" placeholder="Search by number..." formControlName="numberFilter">
+    <select class="form-select" formControlName="typeFilter">
+      <option [ngValue]="null">All Types</option>
+      <option *ngFor="let type of (machineryTypes$ | async)" [value]="type.machineryTypeID">{{ type.typeName }}</option>
+    </select>
+  </form>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Machinery Number</th>
+        <th>Type</th>
+        <th>Ownership</th>
+        <th>Usage</th>
+        <th>Status</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of (machinery$ | async)">
+        <td><strong>{{ m.machineryNumber }}</strong></td>
+        <td>{{ m.machineryTypeName }}</td>
+        <td>{{ m.ownershipType }}</td>
+        <td>{{ m.usageType }}</td>
+        <td>
+          <span class="badge" [ngClass]="{
+            'text-bg-success': m.status === 'Active',
+            'text-bg-warning': m.status === 'Under Maintenance',
+            'text-bg-secondary': m.status === 'Inactive'
+          }">{{ m.status }}</span>
+        </td>
+        <td class="text-center d-flex justify-content-center gap-2">
+          <button *ngIf="!m.inProgressSessionId" class="btn btn-sm btn-success"
+            (click)="openStartLogModal(m)">StartLog</button>
+          <button *ngIf="m.inProgressSessionId" class="btn btn-sm btn-warning"
+            (click)="openEndLogModal(m)">EndLog</button>
+          <button class="btn btn-sm btn-outline-secondary" (click)="editMachinery(m.machineryID)" title="Edit">
+            <i class="material-icons align-middle" style="font-size: 1rem;">edit</i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" (click)="deleteMachinery(m.machineryID, m.machineryNumber)"
+            title="Delete">
+            <i class="material-icons align-middle" style="font-size: 1rem;">delete</i>
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="isLoading">
+        <td colspan="6" class="text-center p-4">
+          <div class="spinner-border spinner-border-sm"></div> Loading...
+        </td>
+      </tr>
+      <tr *ngIf="!isLoading && !(machinery$ | async)?.length">
+        <td colspan="6" class="text-center p-4 text-muted">No machinery found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

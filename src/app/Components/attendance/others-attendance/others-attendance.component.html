@@ -1,0 +1,174 @@
+<div *ngIf="userRole === 'Supervisor'" >
+    <!-- <h4>Supervisor View</h4>
+    <hr> -->
+    <div *ngIf="supervisorPresence" class="row">
+        <div class="col-md-6">
+            <div class="card text-center text-white bg-success" style="cursor: pointer;"
+                (click)="showDetailsModal(supervisorPresence.siteId, 'Employee', 'Employee Presence Today')">
+                <div class="card-body">
+                    <h5 class="card-title">Employees - Present Today</h5>
+                    <p class="card-text display-4">{{ supervisorPresence.presentCount }} / {{
+                        supervisorPresence.totalCount }}</p>
+                    <h6 class="text-white-50">Click to view details</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div *ngIf="userRole === 'Manager'">
+    <!-- <h4>Manager View</h4>
+    <hr> -->
+    <div class="card pt-0 mt-0">
+        <div class="card-header">Site Attendance (Today)</div>
+        <div class="card-body">
+            <div class="row align-items-end">
+                <div class="col-md-auto">
+                    <!-- <label for="siteSelect" class="form-label">Select Site:</label> -->
+                    <select id="siteSelect" class="form-select" [(ngModel)]="selectedSiteId"
+                        (change)="fetchSiteDetails()">
+                        <option [ngValue]="null" disabled>-- Choose a site to view its details --</option>
+                        <option *ngFor="let site of managerSites" [value]="site.siteID">{{ site.siteName }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-2">
+                <div class="col-md-auto">
+                    <div *ngIf="isSiteDetailsLoading" class="spinner-border spinner-border-sm" role="status"></div>
+                    <div *ngIf="siteDetails && !isSiteDetailsLoading" class="d-flex flex-wrap gap-3">
+                        <div class="card text-center bg-info text-dark p-2 flex-fill" style="cursor: pointer;"
+                            (click)="showDetailsModal(selectedSiteId!, 'Supervisor', 'Supervisor Details')">
+                            <div class="card-title mb-0">Supervisors Present</div>
+                            <div class="card-text fs-4 fw-bold">{{siteDetails.supervisors.presentCount}} /
+                                {{siteDetails.supervisors.totalCount}}</div>
+                            <small class="text-50">Click to view details</small>
+                        </div>
+                        <div class="card text-center bg-light text-dark p-2 flex-fill" style="cursor: pointer;"
+                            (click)="showDetailsModal(selectedSiteId!, 'Employee', 'Employee Details')">
+                            <div class="card-title mb-0">Employees Present</div>
+                            <div class="card-text fs-4 fw-bold">{{siteDetails.employees.presentCount}} /
+                                {{siteDetails.employees.totalCount}}</div>
+                            <small class="text-50">Click to view details</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div *ngIf="userRole === 'Admin' || userRole === 'SuperAdmin'">
+    <h4>All Sites Summary</h4>
+    <hr>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Date Wise Attendance Report</h5>
+            <div class="d-flex align-items-center gap-2">
+                <label for="adminDate" class="form-label mb-0">Date:</label>
+                <div class="input-group">
+                    <input class="form-control" placeholder="yyyy-mm-dd" name="dp" [(ngModel)]="adminSelectedDate"
+                        ngbDatepicker #d="ngbDatepicker" (dateSelect)="fetchAdminSummary()" />
+                    <button class="btn btn-outline-secondary bi bi-calendar3" (click)="d.toggle()" type="button">
+                        <i class="material-icons" style="font-size: 1rem;">calendar_today</i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        <div *ngIf="isLoading" class="text-center p-5">
+            <div class="spinner-border" role="status"></div>
+        </div>
+        <div *ngIf="!isLoading" class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Site Name</th>
+                        <th>Presence</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let summary of adminSummary">
+                        <td>
+                            {{ summary.siteName }}
+                        </td>
+                        <td><strong>{{ summary.presentCount }}</strong> / {{ summary.totalCount }}</td>
+                        <td>
+                            <button class="btn btn-outline-secondary btn-sm" style="cursor: pointer;"
+                                (click)="showDetailsModal(summary.siteID, undefined, summary.siteName + ' - Daily Details')">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="!adminSummary.length">
+                        <td colspan="2" class="text-center p-4">No data found.</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>
+
+<ng-template #detailsModalContent let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{ modalTitle }}</h4>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+        <div *ngIf="isModalLoading" class="text-center p-5">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <div *ngIf="!isModalLoading" class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>User Name</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Worked Hours</th>
+                        <th>Scheduled Hours</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of modalDetails">
+                        <td>
+                            <span class="badge"
+                                [ngClass]="{'bg-success': item.status === 'Present', 'bg-danger': item.status === 'Absent'}">
+                                {{ item.status }}
+                            </span>
+                        </td>
+                        <td>{{ item.userName }}</td>
+                        <td>{{ item.entryTime }}</td>
+                        <td>{{ item.exitTime }}</td>
+                        <td>{{ item.workedHours }}</td>
+                        <td>{{ item.scheduledHours }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px; font-size: 0.8rem;">
+                                <div class="progress-bar" role="progressbar" [style.width.%]="item.attendancePercentage"
+                                    [attr.aria-valuenow]="item.attendancePercentage">
+                                    {{ item.attendancePercentage }}%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="!modalDetails.length">
+                        <td colspan="7" class="text-center p-4">No user details found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="modal.close('Close click')">Close</button>
+    </div>
+</ng-template>

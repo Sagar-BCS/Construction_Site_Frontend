@@ -1,0 +1,34 @@
+// .main-content{
+//   padding: 65px;
+//   overflow-y: auto;
+  
+// }
+
+
+// .offcanvas {
+//  overflow-y: auto;
+// }
+
+
+.main-content-container {
+  padding-bottom: 15%; 
+}
+
+.page-container {
+  max-width: 1366px;
+  margin: 0 auto;
+  padding-top: 58px;
+  
+}
+
+.sidebar-sticky-wrapper {
+  position: sticky;
+  top: 62px;
+  height: calc(100vh - 62px);
+  overflow-y: auto;
+}
+
+.homec{
+  margin-top: 50px;
+}
+

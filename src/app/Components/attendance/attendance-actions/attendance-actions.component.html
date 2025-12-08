@@ -1,0 +1,17 @@
+<div class="card">
+    <div class="card-body ">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-lg btn-success" (click)="checkIn()" [disabled]="isActionInProgress">
+                <i class="material-icons align-middle me-1">login</i>
+                Check In
+            </button>
+            <button class="btn btn-lg btn-danger" (click)="checkOut()" [disabled]="isActionInProgress">
+                <i class="material-icons align-middle me-1">logout</i>
+                Check Out
+            </button>
+            <div *ngIf="isActionInProgress" class="spinner-border text-primary spinner-border-sm" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+</div>

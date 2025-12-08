@@ -1,0 +1,66 @@
+<div *ngIf="assignments.length > 0; else noItemsInStatus" ngbAccordion [closeOthers]="true" >
+  <div *ngFor="let group of assignments; let i = index" ngbAccordionItem [id]="'panel-' + i">
+    <h2 ngbAccordionHeader>
+      <button ngbAccordionButton>
+        <div class="d-flex justify-content-between w-100 align-items-center">
+          <span class="fw-bold text-capitalize">{{ group.taskName }}</span>
+          <span class="badge bg-light text-dark rounded-pill">{{ group.assignments.length }} Assigned</span>
+        </div>
+      </button>
+    </h2>
+    <div ngbAccordionCollapse>
+      <div ngbAccordionBody>
+        <ng-template>
+          <div *ngFor="let assignment of group.assignments" class="worker-assignment">
+            <!-- The entire worker-assignment div and its contents go here -->
+            <!-- The (click) events now call the local onUpdateStatus and onLogProgress methods -->
+             <div class="row g-2 align-items-center">
+
+
+                    <div class="col-md-7">
+                      <p class="mb-1">Assigned to: <strong>{{ assignment.workerName }}</strong></p>
+                      <span class="badge" [ngClass]="{ 
+                        'bg-secondary': assignment.status === 'NotStarted', 
+                        'bg-primary': assignment.status === 'InProgress', 
+                        'bg-success': assignment.status === 'Completed' 
+                      }">
+                        <i class="material-icons align-middle me-1" style="font-size: 1rem;">
+                          {{ assignment.status === 'Completed' ? 'check_circle' : (assignment.status === 'InProgress' ?
+                          'sync' : 'pending') }}
+                        </i>
+                        {{ assignment.status | titlecase }}
+                      </span>
+                    </div>
+
+
+                    <div class="col-md-2 text-md-center">
+                      <div *ngIf="assignment.totalHoursWorked > 0; else noProgressYet">
+                        <div class="fw-bold">{{ assignment.totalHoursWorked | number:'1.1-2' }} hrs</div>
+                        <small class="text-muted">Total Time</small>
+                      </div>
+                      <ng-template #noProgressYet>
+                        <div class="text-muted fst-italic">No Record</div>
+                      </ng-template>
+                    </div>
+
+
+                    <!-- <div class="col-md-3 text-end action-buttons">
+                      <button *ngIf="assignment.status !== 'Completed'" class="btn btn-sm btn-outline-info"
+                        (click)="openProgressModal(assignment)">Log Progress</button>
+                      <button *ngIf="assignment.status !== 'Completed'" class="btn btn-sm btn-success ms-2"
+                        (click)="updateStatus(assignment.assignmentId, 'Completed')">Complete</button>
+                    </div> -->
+                  </div>
+            <button (click)="onLogProgress(assignment)">Log Progress</button>
+            <button (click)="onUpdateStatus(assignment.assignmentId, 'Completed')">Complete</button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #noItemsInStatus>
+  <div class="text-center p-4 text-muted">
+    <p>No assignments in this category.</p>
+  </div>
+</ng-template>

@@ -1,0 +1,48 @@
+
+
+<div class="container-fluid mt-4">
+  <h4>Daily Work Assignment Board</h4>
+  <hr>
+
+  <div class="mb-4">
+    <app-site-selector (siteSelected)="onSiteSelected($event)"></app-site-selector>
+  </div>
+
+  <div *ngIf="(selectedSiteId$ | async) as siteId; else promptToSelectSite">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      
+      <div class="d-flex align-items-center gap-2">
+        <label for="assignmentDate"><strong>Date:</strong></label>
+        <div class="input-group">
+          <input 
+          class="form-control" 
+          placeholder="yyyy-mm-dd" 
+          name="dp" 
+          [(ngModel)]="selectedDate" ngbDatepicker
+            #d="ngbDatepicker" 
+            (dateSelect)="onDateChange()" />
+          <button class="btn btn-outline-secondary bi bi-calendar3" (click)="d.toggle()" type="button">
+            <i class="material-icons" style="font-size: 1rem;">calendar_today</i>
+          </button>
+        </div>
+        <!-- <input type="date" id="assignmentDate" class="form-control"
+               [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()"> -->
+      </div>
+      <button class="btn btn-primary" (click)="openAssignmentModal()">
+        <i class="material-icons align-middle me-1">add</i> Assign New Task
+      </button>
+    </div>
+    
+    <app-assignment-list 
+    [groupedAssignments]="groupedAssignments$ | async"
+      [isLoading]="isLoadingAssignments"
+      (refreshRequested)="refreshList()">
+    </app-assignment-list>
+  </div>
+  <ng-template #promptToSelectSite>
+    <div class="text-center p-5 text-muted">
+      <h5>Please select a site to view and manage work assignments.</h5>
+    </div>
+  </ng-template>
+</div>
+

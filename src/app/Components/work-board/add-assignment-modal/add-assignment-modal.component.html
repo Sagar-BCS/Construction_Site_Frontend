@@ -1,0 +1,65 @@
+<div class="modal-header">
+  <h4 class="modal-title">Assign New Work</h4>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body" [formGroup]="assignmentForm">
+  <div class="row g-3">
+      <!-- LEFT-->
+      <div class="col-md-6">
+        <h5>Select a Task</h5>
+        <input type="text" class="form-control mb-2" placeholder="Search for a task..." formControlName="taskSearch">
+        <div class="selection-list">
+          <ng-container *ngIf="filteredGroupedTasks$ | async as groups">
+            <div *ngFor="let group of groups">
+              <h6 class="group-header">{{ group.skill }} Tasks 
+                <span class="bg-light text-dark float-end">Skill Name</span></h6>
+              <ul class="list-group list-group-flush">
+                <li *ngFor="let task of group.tasks"
+                    class="list-group-item list-group-item-action"
+                    (click)="selectTask(task.taskId)"
+                    [class.active]="assignmentForm.get('selectedTaskId')?.value === task.taskId">
+                  {{ task.taskName }} 
+                  <span class="badge bg-light text-dark float-end">{{task.subcategoryName}}</span>
+                </li>
+              </ul>
+            </div>
+            <p *ngIf="groups.length === 0" class="text-muted p-3">No tasks match your search.</p>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="col-md-6">
+        <h5>Select a Worker</h5>
+        <input type="text" class="form-control mb-2" placeholder="Search for a worker..." formControlName="workerSearch"
+               [attr.disabled]="!assignmentForm.get('selectedTaskId')?.value ? true : null">
+        <div class="selection-list">
+          <ng-container *ngIf="filteredWorkers$ | async as workers">
+            <ul *ngIf="workers.length > 0; else noWorkers" class="list-group list-group-flush">
+              <li *ngFor="let worker of workers"
+                  class="list-group-item list-group-item-action"
+                  (click)="selectWorker(worker.workerId)"
+                  [class.active]="assignmentForm.get('selectedWorkerId')?.value === worker.workerId">
+                {{ worker.fullName }}
+                <span class="badge bg-light text-dark float-end">{{ worker.category }} - {{worker.subcategoryName}}</span>
+                
+              </li>
+            </ul>
+            <ng-template #noWorkers>
+              <div class="text-muted p-3">
+                <p *ngIf="!assignmentForm.get('selectedTaskId')?.value">Please select a task first.</p>
+                <p *ngIf="assignmentForm.get('selectedTaskId')?.value">No qualified workers found.</p>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancel</button>
+  <button type="button" class="btn btn-primary" (click)="onConfirmAssignment()" [disabled]="assignmentForm.invalid || isSubmitting">
+    <span *ngIf="!isSubmitting">Assign Work</span>
+      <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm"></span>
+  </button>
+</div>

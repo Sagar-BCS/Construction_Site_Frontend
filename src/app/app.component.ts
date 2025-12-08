@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { environment } from '../environments/environment.development';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +10,7 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'site';
+  constructor(private titleService: Title) {
+    this.titleService.setTitle(environment.title);
+  }
 }

@@ -1,0 +1,26 @@
+.sticky-filters {
+  position: sticky;
+  top: 50px;
+  background-color: var(--bs-card-bg, white);
+  z-index: 1020;
+}
+
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.file-viewer-body {
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.file-viewer-img {
+  max-height: 90vh;
+}
+
+.file-viewer-iframe {
+  width: 100%;
+  height: 75vh;
+  max-height: 90vh;
+}

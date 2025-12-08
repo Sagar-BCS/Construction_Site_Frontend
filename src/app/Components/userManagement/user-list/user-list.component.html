@@ -1,0 +1,90 @@
+<div class="container-fluid mt-4">
+    <div class="card">
+        <div class="sticky-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 d-flex align-items-center">
+                    <i class="material-icons align-middle me-2">group</i> Manage Users
+                </h5>
+
+                <a routerLink="add" class="btn btn-outline-primary d-flex align-items-center">
+                    <i class="material-icons align-middle me-1">add</i>Add New User
+                </a>
+            </div>
+
+            <!-- Filter Form Section -->
+            <div class="card-body border-bottom" [formGroup]="filterForm">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Search using Name or Email</label>
+                        <input type="text" id="search" class="form-control" placeholder="Type to search..."
+                            formControlName="search">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterSite" class="form-label">Filter by Site</label>
+                        <select id="filterSite" class="form-select" formControlName="siteId">
+                            <option [ngValue]="null">All</option>
+                            <option *ngFor="let site of (sites$ | async)" [ngValue]="site.siteID">{{ site.siteName }}
+                            </option>
+                            <option [ngValue]="-1">Unassigned Users</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterRole" class="form-label">Filter by Role</label>
+                        <select id="filterRole" class="form-select" formControlName="role">
+                            <option [ngValue]="null">All Roles</option>
+                            <option *ngFor="let role of restrictedRole" [value]="role">{{ role }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-secondary w-100" (click)="resetFilters()">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            
+            <table *ngIf="!isLoading" class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID </th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Sites Assigned</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of (filteredUsers$ | async)">
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.fullName }}</td>
+                        <td>{{ user.email }}</td>
+                        <td><span class="badge text-bg-info">{{ user.role }}</span></td>
+                        <td>
+                            <ng-container *ngIf="user.siteNames!.length > 0; else noSite">
+                                <span *ngFor="let siteName of user.siteNames" class="badge text-bg-secondary me-1">
+                                    {{ siteName }}
+                                </span>
+                            </ng-container>
+                            <ng-template #noSite><span class="text-muted">Unassigned</span></ng-template>
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="{'text-bg-success': user.status === 'Active', 'text-bg-danger': user.status !== 'Active'}">{{ user.status }}</span>
+                        </td>
+                        <td class="text-center">
+                            
+                            <a [routerLink]="['edit', user.id]" class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    <tr *ngIf="!(filteredUsers$ | async)?.length && !isLoading">
+                        <td colspan="5" class="text-center p-4">No members found matching the criteria.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,274 @@
+<div class="container-fluid mt-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 d-flex align-items-center">
+                <i class="material-icons align-middle me-2">{{ isEditMode ? 'edit' : 'person_add' }}</i>
+                {{ isEditMode ? 'Edit User' : 'Add New User' }}
+            </h5>
+            <a [routerLink]="appRoute.USER_MANAGER" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="material-icons align-middle me-1">arrow_back</i> View All Users
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div *ngIf="isLoading" class="text-center p-5">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <form *ngIf="!isLoading" [formGroup]="userForm" (ngSubmit)="onSubmit()" novalidate
+                class="row g-3 needs-validation">
+                <h5 class="text-muted mb-3">Personal Details</h5>
+                <div class="row">
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">Full Name</label>
+                            <input type="text" id="fullName" class="form-control" formControlName="fullName"
+                                placeholder="Enter full name">
+                            <ng-container *ngIf="userForm.get('fullName') as control">
+
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">
+                                        Full Name is required.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactNumber" class="form-label">Contact Number</label>
+                            <input type="text" id="contactNumber" class="form-control" formControlName="contactNumber"
+                                placeholder="e.g. 9876543210">
+                            <ng-container *ngIf="userForm.get('contactNumber') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Contact Number is required.</div>
+                                    <div *ngIf="control.hasError('pattern')">Please enter a valid 10 digit number.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" class="form-control" formControlName="email"
+                                placeholder="e.g. example@xyz.com">
+                            <ng-container *ngIf="userForm.get('email') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Email is required.</div>
+                                    <div *ngIf="control.hasError('email')">Please enter a valid email address.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select id="gender" class="form-select" formControlName="gender">
+                                <option [ngValue]="null" disabled>Select gender...</option>
+                                <option *ngFor="let gender of genders" [value]="gender">{{ gender }}</option>
+                            </select>
+                            <ng-container *ngIf="userForm.get('gender') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Gender is required.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="emergencyContact" class="form-label">Emergency Contact</label>
+                            <input type="text" id="emergencyContact" class="form-control"
+                                formControlName="emergencyContact" placeholder="Enter emergency contact">
+                            <ng-container *ngIf="userForm.get('emergencyContact') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('pattern')">Please enter a valid 10 digit number.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dob" class="form-label">Date of Birth</label>
+                            <input type="date" id="dob" class="form-control" formControlName="dob">
+                            <ng-container *ngIf="userForm.get('dob') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Date of Birth is required.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea id="address" class="form-control" rows="3" formControlName="address"
+                                placeholder="Enter full address"></textarea>
+                            <ng-container *ngIf="userForm.get('address') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Address is required.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <h5 class="text-muted mb-3">Work & Documentation</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Designation (Role)</label>
+                            <select id="role" class="form-select" formControlName="role">
+                                <option [ngValue]="null" disabled>Choose designation...</option>
+                                <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+                            </select>
+                            <ng-container *ngIf="userForm.get('role') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Designation is required.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="aadharNumber" class="form-label">Aadhar Number</label>
+                            <input type="text" id="aadharNumber" class="form-control" formControlName="aadharNumber"
+                                placeholder="Enter 12-digit Aadhar">
+                            <ng-container *ngIf="userForm.get('aadharNumber') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('pattern')">Aadhar must be 12 digits.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bloodGroup" class="form-label">Blood Group</label>
+                            <select id="bloodGroup" class="form-select" formControlName="bloodGroup">
+                                <option [ngValue]="null" disabled>Choose blood group...</option>
+                                <option *ngFor="let group of bloodGroups" [value]="group">{{ group }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="joiningDate" class="form-label">Joining Date</label>
+                            <input type="date" id="joiningDate" class="form-control" formControlName="joiningDate">
+                            <ng-container *ngIf="userForm.get('role') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('required')">Designation is required.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="panNumber" class="form-label">PAN Number</label>
+                            <input type="text" id="panNumber" class="form-control" formControlName="panNumber"
+                                placeholder="Enter PAN number">
+                            <ng-container *ngIf="userForm.get('panNumber') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('pattern')">Please enter a valid PAN number format.
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select id="status" class="form-select" formControlName="status">
+                                <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-4" />
+                <h5 class="text-muted mb-3">Driving Details</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="licenseNumber" class="form-label">License Number</label>
+                            <input type="text" id="licenseNumber" class="form-control" formControlName="licenseNumber"
+                                placeholder="Enter license number">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="licenseValidity" class="form-label">License Validity</label>
+                            <input type="date" id="licenseValidity" class="form-control"
+                                formControlName="licenseValidity">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="drivingExperience" class="form-label">Driving Experience (in years)</label>
+                            <input type="number" id="drivingExperience" class="form-control"
+                                formControlName="drivingExperience" placeholder="e.g. 5">
+                            <ng-container *ngIf="userForm.get('drivingExperience') as control">
+                                <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                                    class="form-text text-danger">
+                                    <div *ngIf="control.hasError('min')">Experience cannot be negative.</div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <div class="row">
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks / Notes</label>
+                            <textarea id="remarks" class="form-control" rows="3" formControlName="remarks"
+                                placeholder="Any additional notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="text-muted mb-3">Documents & Photos</h5>
+                <div class="row">
+                    <!-- Photo Upload -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="userPhoto" class="form-label">User Photo</label>
+                            <input type="file" class="form-control" id="userPhoto" accept="image/*"
+                                (change)="onFileSelected($event, 'userPhoto')">
+                        </div>
+                        <!-- Photo Preview -->
+                        <div *ngIf="userPhotoPreview" class="mb-3">
+                            <img [src]="userPhotoPreview" class="img-thumbnail" alt="User Photo Preview"
+                                style="max-height: 150px;">
+                        </div>
+                    </div>
+
+                    <!-- Aadhar Upload -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="adharPhoto" class="form-label">Aadhar Card Photo</label>
+                            <input type="file" class="form-control" id="adharPhoto" accept="image/*"
+                                (change)="onFileSelected($event, 'adharPhoto')">
+                        </div>
+                        <!-- Aadhar Preview -->
+                        <div *ngIf="adharPhotoPreview" class="mb-3">
+                            <img [src]="adharPhotoPreview" class="img-thumbnail" alt="Aadhar Photo Preview"
+                                style="max-height: 150px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" [routerLink]="appRoute.USER_MANAGER" class="btn btn-secondary me-2">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1" role="status"
+                            aria-hidden="true"></span>
+                        {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Save') }}
+                    </button>
+                </div>
+            </form>
+
+
+        </div>
+    </div>
+</div>

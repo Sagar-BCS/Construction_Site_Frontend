@@ -1,0 +1,38 @@
+<div class="card">
+  <div class="card-body">
+    <form #scheduleForm="ngForm" (ngSubmit)="saveSchedule(scheduleForm)">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="scheduleDate" class="form-label">Schedule Date</label>
+          <div class="input-group">
+            <input id="scheduleDate" name="scheduleDate" class="form-control" placeholder="yyyy-mm-dd"
+                   [(ngModel)]="scheduleDate" ngbDatepicker #d="ngbDatepicker" required />
+            <button class="btn btn-outline-secondary" (click)="d.toggle()" type="button">
+              <i class="material-icons" style="font-size: 1rem;">calendar_today</i>
+            </button>
+          </div>
+        </div>
+
+        
+        <div class="col-md-3">
+          <label for="startTime" class="form-label">Start Time</label>
+          <input type="time" id="startTime" name="startTime" class="form-control" [(ngModel)]="startTime" required>
+        </div>
+
+        
+        <div class="col-md-3">
+          <label for="endTime" class="form-label">End Time</label>
+          <input type="time" id="endTime" name="endTime" class="form-control" [(ngModel)]="endTime" required>
+        </div>
+
+        
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting || !scheduleForm.valid">
+            <span *ngIf="!isSubmitting">Save</span>
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status"></span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

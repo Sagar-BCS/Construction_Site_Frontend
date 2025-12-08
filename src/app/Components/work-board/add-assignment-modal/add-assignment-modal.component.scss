@@ -1,0 +1,27 @@
+
+
+.selection-list {
+  height: 350px; 
+  overflow-y: auto;
+  border: 1px solid #dee2e6; 
+  border-radius: 0.375rem; 
+}
+
+.group-header {
+  background-color: #f8f9fa; 
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #dee2e6;
+}
+
+
+.list-group-item.active {
+  z-index: 2; 
+}
+
+.list-group-item-action {
+  cursor: pointer;
+}

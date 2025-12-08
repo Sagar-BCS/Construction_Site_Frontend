@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="card-header">
+    <!-- The title is now dynamic based on the mode -->
+    <h5 class="mb-0">{{ isEditMode ? 'Edit Site' : 'Add New Site' }}</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="siteForm" (ngSubmit)="onSubmit()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Site Name</label>
+          <input type="text" class="form-control" formControlName="siteName">
+        </div>
+        
+        <div class="col-12">
+          <label class="form-label">Location (Address)</label>
+          <input type="text" class="form-control" formControlName="location">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Google Maps URL</label>
+          <input type="text" class="form-control" formControlName="googleMapsUrl">
+          <div class="form-text">Paste a share link here to automatically get coordinates.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description </label>
+          <textarea class="form-control" rows="3" formControlName="description"></textarea>
+        </div>
+      </div>
+      
+      <hr class="my-4">
+
+      <div class="d-flex justify-content-end gap-2">
+        <a [routerLink]="appRoute.VIEW_SITES" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="siteForm.invalid">
+          {{ isEditMode ? 'Save Changes' : 'Create Site' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

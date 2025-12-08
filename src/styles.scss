@@ -1,1 +1,69 @@
 /* You can add global styles to this file, and also import other style files */
+
+html,
+body {
+  height: 100%;
+  background-image: url("../public/Background\ Image.svg");
+
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.mat-mdc-snack-bar-container {
+  z-index: 5001 !important;
+
+  &.success-snackbar {
+    margin-top: 60px;
+    --mdc-snackbar-container-color: #4CAF50 !important;
+    --mat-mdc-snack-bar-button-color: #fff !important;
+    --mdc-snackbar-supporting-text-color: #fff !important;
+  }
+
+  &.error-snackbar {
+    margin-top: 60px;
+    --mdc-snackbar-container-color: #F44336 !important;
+    --mat-mdc-snack-bar-button-color: #fff !important;
+    --mdc-snackbar-supporting-text-color: #fff !important;
+  }
+
+  &.warning-snackbar {
+    margin-top: 60px;
+    --mdc-snackbar-container-color: #4195cc !important;
+    --mat-mdc-snack-bar-button-color: #fff !important;
+    --mdc-snackbar-supporting-text-color: #fff !important;
+  }
+
+  &.option-snackbar {
+    margin-top: 60px;
+  }
+}
+
+.table-responsive {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+// $badge-font-size: 2rem;
+// $badge-padding-y: 2em;
+// $badge-padding-x: 2em;
+// $badge-border-radius: 2rem;
+// @import "bootstrap/scss/bootstrap";
+.sticky-header {
+  position: sticky;
+  top: 50px;
+  z-index: 1020;
+  background-color: var(--bs-body-bg, white);
+}
+
+.cdk-overlay-container {
+  z-index: 10000 !important;
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}

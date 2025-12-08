@@ -1,0 +1,20 @@
+<div class="modal-header"><h4 class="modal-title">End Log Session</h4>...</div>
+<div class="modal-body" *ngIf="inProgressSession$ | async as session">
+  <div class="alert alert-info">
+    <div><strong>Operator:</strong> {{session.operatorName}}</div>
+    <div><strong>Site:</strong> {{session.siteName}}</div>
+    <div><strong>Started:</strong> {{session.startTime | date:'short'}} at {{session.startReading}}</div>
+  </div>
+  <form [formGroup]="endForm">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">End Time *</label><input type="datetime-local" class="form-control" formControlName="endTime"></div>
+      <div class="col-md-6"><label class="form-label">End Reading *</label><input type="number" class="form-control" formControlName="endReading"></div>
+      <div class="col-md-6"><label class="form-label">Diesel Added (Liters)</label><input type="number" class="form-control" formControlName="dieselAddedLiters"></div>
+      <div class="col-md-6"><label class="form-label">End Photo</label><input type="file" class="form-control" (change)="onFileSelected($event)"></div>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancel</button>
+  <button type="button" class="btn btn-primary" (click)="onSave()" [disabled]="endForm.invalid || isSubmitting">End Session</button>
+</div>

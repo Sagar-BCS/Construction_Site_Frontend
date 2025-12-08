@@ -1,0 +1,298 @@
+<div class="container-fluid mt-4 mb-4">
+  <div class="card">
+    <div class="sticky-header">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 d-flex align-items-center">
+          <i class="material-icons align-middle me-2">receipt</i>
+          Expenses
+        </h5>
+
+        <div class="d-flex gap-2">
+          <button *ngIf="userRole === 'Manager' || userRole === 'Admin' || userRole === 'SuperAdmin'"
+            class="btn btn-outline-success d-flex align-items-center" type="button" (click)="downloadAsExcel()"
+            [disabled]="!(filteredExpenses$ | async)?.length">
+            <i class="material-icons align-middle me-1">download</i>
+            Download as Excel
+          </button>
+          <button *ngIf="canAddExpenses" class="btn btn-outline-primary d-flex align-items-center" type="button"
+            (click)="openAddExpenseModal(addExpenseContent)">
+            <i class="material-icons align-middle me-1">add</i>
+            Add New Expense
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters for Manager & Admin -->
+      <div *ngIf="userRole === 'Manager' || userRole === 'Admin' || userRole === 'SuperAdmin'"
+        class="card-body border-bottom " [formGroup]="filterForm">
+        <div class="row align-items-end">
+          <div class="col-lg-3 col-md-6">
+            <label for="searchByName" class="form-label">Search By Name</label>
+            <input type="text" id="searchByName" class="form-control" placeholder="Enter name..."
+              formControlName="search">
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <label for="sortBySite" class="form-label">Filter by Site</label>
+            <select id="sortBySite" class="form-select" formControlName="siteName">
+              <option value="all">All Available Sites</option>
+              <option *ngFor="let site of (uniqueSiteNames$ | async)" [value]="site">{{ site }}</option>
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <label for="sortByPayment" class="form-label">Payment</label>
+            <select id="sortByPayment" class="form-select" formControlName="paymentMethod">
+              <option value="all">All</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+
+
+          <div *ngIf="showAdminActions" class="col-lg-2 col-md-4">
+            <label for="sortByRole" class="form-label">Filter by Role</label>
+            <select id="sortByRole" class="form-select" formControlName="role">
+              <option value="all">All Roles</option>
+              <option value="Employee">Employee</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <button class="btn btn-secondary w-100" (click)="resetFilters()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Table -->
+    <div class="card-body p-0">
+      <div *ngIf="isLoading" class="d-flex justify-content-center p-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+      <div *ngIf="!isLoading" class="table-responsive">
+
+        <div [ngSwitch]="userRole">
+
+
+
+          <table *ngSwitchCase="'Employee'" class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Expense Name</th>
+                <th>Details</th>
+                <th>Payment Method</th>
+                <th>Created Date</th>
+                <th class="text-center">Upi Proof</th>
+                <th class="text-center">File</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let exp of (filteredExpenses$ | async)">
+                <td>{{ exp.expenseName }}</td>
+                <td>{{ exp.details }}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{'text-bg-info': exp.paymentMethod === 'UPI', 'text-bg-secondary': exp.paymentMethod === 'Cash'}">
+                    {{ exp.paymentMethod }}
+                  </span>
+                </td>
+                <td>{{ exp.createdAt | date:'mediumDate' }}</td>
+                <td class="text-center">
+                  <button *ngIf="exp.paymentMethod === 'UPI'" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.paymentProofPath!)">View</button>
+                  <span *ngIf="!exp.paymentProofPath" class="text-muted">N/A</span>
+                </td>
+                <td class="text-center">
+                  <button *ngIf="exp.filePath" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.filePath)">View</button>
+                  <span *ngIf="!exp.filePath" class="text-muted">N/A</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+
+
+          <table *ngSwitchCase="'Supervisor'" class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Created By</th>
+                <th>Expense Name</th>
+                <th>Details</th>
+                <th>Payment Method</th>
+                <th>Created Date & Time</th>
+                <th class="text-center">Upi Proof</th>
+                <th class="text-center">File</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let exp of (filteredExpenses$ | async)">
+                <td>{{ exp.createdByUserName }}</td>
+                <td>{{ exp.expenseName }}</td>
+                <td>{{ exp.details }}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{'text-bg-info': exp.paymentMethod === 'UPI', 'text-bg-secondary': exp.paymentMethod === 'Cash'}">
+                    {{ exp.paymentMethod }}
+                  </span>
+                </td>
+                <td>{{ exp.createdAt | date:'short' }}</td>
+                <td class="text-center">
+                  <button *ngIf="exp.paymentMethod === 'UPI'" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.paymentProofPath!)">View</button>
+                  <span *ngIf="!exp.paymentProofPath" class="text-muted">N/A</span>
+                </td>
+                <td class="text-center">
+                  <button *ngIf="exp.filePath" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.filePath)">View</button>
+                  <span *ngIf="!exp.filePath" class="text-muted">N/A</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+
+
+
+          <table *ngSwitchDefault class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Site Name</th>
+                <th>Created By <br> ID</th>
+                <th>Payment Method</th>
+                <th>Expense Name <br>Details</th>
+                <th>Date <br> Time</th>
+                <th class="text-center">Upi Proof</th>
+                <th class="text-center">File</th>
+                <th *ngIf="showAdminActions" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let exp of (filteredExpenses$ | async)">
+                <td>{{ exp.siteName }}</td>
+                <td>
+                  <div>{{ exp.createdByUserName }}</div>
+                  <div class="text-muted small">ID: {{ exp.createdByUserID }}</div>
+                </td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="{'text-bg-info': exp.paymentMethod === 'UPI', 'text-bg-secondary': exp.paymentMethod === 'Cash'}">
+                    {{ exp.paymentMethod }}
+                  </span>
+                </td>
+                <td>
+                  <div>{{ exp.expenseName}}</div>
+                  <div class="text-muted small">{{ exp.details }}</div>
+                </td>
+                <td>
+                  <div>{{ exp.createdAt | date:'yyyy-MM-dd' }}</div>
+                  <div class="text-muted small">{{ exp.createdAt | date:'shortTime' }}</div>
+                </td>
+
+                <td class="text-center">
+                  <button *ngIf="exp.paymentMethod === 'UPI'" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.paymentProofPath!)">View</button>
+                  <span *ngIf="!exp.paymentProofPath" class="text-muted">N/A</span>
+                </td>
+                <td class="text-center">
+                  <button *ngIf="exp.filePath" class="btn btn-sm btn-outline-secondary"
+                    (click)="openFileViewer(fileViewerContent, exp.filePath)">View</button>
+                  <span *ngIf="!exp.filePath" class="text-muted">N/A</span>
+                </td>
+                <td *ngIf="showAdminActions" class="text-center">
+                  <button class="btn btn-sm btn-info" (click)="performActionForAdmin(exp.expenseID)">Action</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+        <!-- Filter 0 response -->
+        <div *ngIf="!(filteredExpenses$ | async)?.length" class="text-center p-4">
+          <p class="text-muted mb-0">No expenses found matching the current criteria.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<ng-template #addExpenseContent let-modal>
+  <form [formGroup]="expenseForm" (ngSubmit)="onSubmit()">
+    <div class="modal-header">
+      <h5 class="modal-title">Add New Expense</h5><button type="button" class="btn-close"
+        (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+
+      <div class="mb-3" *ngIf="showSiteSelectorInForm">
+        <label for="siteId" class="form-label">Select Site</label>
+        <select id="siteId" class="form-select" formControlName="siteId">
+          <option [ngValue]="null" disabled>Select a site...</option>
+          <option *ngFor="let site of (assignableSites$ | async)" [value]="site.siteID">{{ site.siteName }}</option>
+        </select>
+      </div>
+
+      <div class="mb-3"><label for="expenseName" class="form-label">Expense Name</label><input type="text"
+          id="expenseName" class="form-control" formControlName="expenseName"></div>
+      <div class="mb-3"><label for="details" class="form-label">Details</label><textarea id="details"
+          class="form-control" formControlName="details" rows="3"></textarea></div>
+
+      <div class="mb-3">
+        <label class="form-label">Payment Method</label>
+        <div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" id="cash" value="Cash" formControlName="paymentMethod">
+            <label class="form-check-label" for="cash">Cash</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" id="upi" value="UPI" formControlName="paymentMethod">
+            <label class="form-check-label" for="upi">UPI</label>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="file" class="form-label">Upload Bill/Receipt (Optional)</label>
+        <input type="file" id="file" class="form-control" (change)="onBillFileChange($event)" accept="image/*,.pdf"
+          formControlName="billFile">
+      </div>
+
+      <div *ngIf="expenseForm.get('paymentMethod')?.value === 'UPI'" class="mb-3">
+        <label for="paymentProofFile" class="form-label">Upload Payment Proof (Screenshot)</label>
+        <input type="file" id="paymentProofFile" class="form-control" (change)="onProofFileChange($event)"
+          accept="image/*,.pdf" formControlName="paymentProofFile"
+          [class.is-invalid]="expenseForm.get('paymentProofFile')?.touched && expenseForm.get('paymentProofFile')?.hasError('required')">
+        <div *ngIf="expenseForm.get('paymentProofFile')?.hasError('required')" class="invalid-feedback">
+          Payment proof is required for UPI transactions.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button>
+      <button type="submit" class="btn btn-primary" [disabled]="expenseForm.invalid || isSubmitted">
+        <span *ngIf="isSubmitted" class="spinner-border spinner-border-sm me-1"></span>{{ isSubmitted ?
+        'Submitting...' : 'Submit' }}
+      </button>
+    </div>
+  </form>
+</ng-template>
+
+
+<ng-template #fileViewerContent let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">File Viewer</h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-0 text-center file-viewer-body" *ngIf="modalFilePath">
+    <img *ngIf="!isPdf" [src]="modalFilePath" class="img-fluid file-viewer-img">
+    <iframe *ngIf="isPdf" [src]="modalFilePath" class="file-viewer-iframe" frameborder="0"></iframe>
+  </div>
+</ng-template>

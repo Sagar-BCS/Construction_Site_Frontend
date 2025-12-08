@@ -1,0 +1,195 @@
+<div class="container-fluid mt-4">
+    <div class="card">
+        <div class="sticky-header">
+        <div class="card-header ">
+            <h5 class="card-title mb-0 d-flex align-items-center">
+                <i class="material-icons me-2">receipt_long</i>
+                Salary Slips
+            </h5>
+        </div>
+        <div *ngIf="isManagerOrAdmin" class="card-body border-bottom" [formGroup]="filterForm">
+            <div class="row align-items-end g-3">
+                <div class="col-lg-4 col-md-6">
+                    <label for="searchByName" class="form-label">Search By Employee Name</label>
+                    <input type="text" id="searchByName" class="form-control" placeholder="Enter name..."
+                        formControlName="search">
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label for="filterBySite" class="form-label">Filter by Site</label>
+                    <select id="filterBySite" class="form-select" formControlName="siteName">
+                        <option value="all">All Available Sites</option>
+                        <option *ngFor="let site of (uniqueSiteNames$ | async)" [value]="site">{{ site }}</option>
+                    </select>
+                </div>
+                <div *ngIf="showAdminActions" class="col-lg-3 col-md-6">
+                    <label for="filterByRole" class="form-label">Filter by Role</label>
+                    <select id="filterByRole" class="form-select" formControlName="role">
+                        <option value="all">All Roles</option>
+                        <option value="Employee">Employee</option>
+                        <option value="Supervisor">Supervisor</option>
+                        <option value="Manager">Manager</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <button class="btn btn-secondary w-100" (click)="resetFilters()">Reset</button>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div *ngIf="isLoading" class="d-flex justify-content-center p-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            <div *ngIf="!isLoading" class="table-responsive">
+                <div [ngSwitch]="userRole">
+
+                    <!-- Case Emp / Sup -->
+                    <table *ngSwitchCase="'Employee'" class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Year</th>
+                                <th scope="col">Month</th>
+                                <th scope="col">Days Worked</th>
+                                <th scope="col">Salary</th>
+                                <th scope="col" class="text-center">View Slip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let slip of (filteredSlips$ | async)">
+                                <td>{{ slip.year }}</td>
+                                <td>{{ slip.month }}</td>
+                                <td>{{ slip.daysWork }}</td>
+                                <td>{{ slip.salary | currency:'INR' }}</td>
+                                <td class="text-center">
+                                    <button *ngIf="slip.detailsUrl" class="btn btn-sm btn-outline-primary"
+                                        (click)="openFileViewerModal(fileViewer, slip)">
+                                        View Payslip
+                                    </button>
+                                    <span *ngIf="!slip.detailsUrl" class="text-muted">N/A</span>
+                                </td>
+                            </tr>
+                            <tr *ngIf="!(filteredSlips$ | async)?.length">
+                                <td colspan="5" class="text-center p-4">No salary slips found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table *ngSwitchCase="'Supervisor'" class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Year</th>
+                                <th scope="col">Month</th>
+                                <th scope="col">Days Worked</th>
+                                <th scope="col">Salary</th>
+                                <th scope="col" class="text-center">View Slip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let slip of (filteredSlips$ | async)">
+                                <td>{{ slip.year }}</td>
+                                <td>{{ slip.month }}</td>
+                                <td>{{ slip.daysWork }}</td>
+                                <td>{{ slip.salary | currency:'INR' }}</td>
+                                <td class="text-center">
+                                    <button *ngIf="slip.detailsUrl" class="btn btn-sm btn-outline-primary"
+                                        (click)="openFileViewerModal(fileViewer, slip)">
+                                        View Payslip
+                                    </button>
+                                    <span *ngIf="!slip.detailsUrl" class="text-muted">N/A</span>
+                                </td>
+                            </tr>
+                            <tr *ngIf="!(filteredSlips$ | async)?.length">
+                                <td colspan="5" class="text-center p-4">No salary slips found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- manager/ admin/ superadmin -->
+                    <table *ngSwitchDefault class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Site Name</th>
+                                <th>Employee Name <br> ID</th>
+                                <th>Role</th>
+                                <th>Month / Year</th>
+                                <th>Days Worked</th>
+                                <th>Salary</th>
+                                <th class="text-center">Download Slip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let slip of (filteredSlips$ | async)">
+                                <td>{{ slip.siteName }}</td>
+                                <td>
+                                    <div>{{ slip.userName }}</div>
+                                    <div class="text-muted small">ID: {{ slip.userID }}</div>
+                                </td>
+                                <td><span class="badge"
+                                        [ngClass]="{'bg-primary': slip.userRole === 'Manager', 'bg-info text-dark': slip.userRole === 'Supervisor', 'bg-secondary': slip.userRole === 'Employee', 'bg-dark': slip.userRole === 'Admin'}">{{
+                                        slip.userRole }}</span></td>
+                                <td>{{ slip.month }} / {{ slip.year }}</td>
+                                <td>{{ slip.daysWork }}</td>
+                                <td>{{ slip.salary | currency:'INR' }}</td>
+                                <td class="text-center">
+                                    <button *ngIf="slip.detailsUrl" class="btn btn-sm btn-outline-primary"
+                                        (click)="openFileViewerModal(fileViewer, slip)">
+                                        View Payslip
+                                    </button>
+                                    <span *ngIf="!slip.detailsUrl" class="text-muted">N/A</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                        
+                    </table>
+                    <div *ngIf="isManagerOrAdmin">
+                        <div *ngIf="!(filteredSlips$ | async)?.length" class="text-center p-4">
+                            <p class="text-muted mb-0">No salary slips found matching the current criteria.</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+
+        <ng-template #fileViewer let-modal>
+            <div class="modal-header">
+                <h5 class="modal-title" *ngIf="selectedSlip">
+                    Payslip: {{ selectedSlip.month }} {{ selectedSlip.year }}
+                </h5>
+                <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')"></button>
+            </div>
+            <div class="modal-body p-0 text-center">
+                <div *ngIf="modalFilePath">
+                    <img *ngIf="!isPdf" [src]="modalFilePath" class="img-fluid" alt="Payslip Document">
+                    <!-- <iframe *ngIf="isPdf" [src]="modalFilePath" style="width:100%; height:75vh;"
+                        frameborder="0"></iframe> -->
+                        <div *ngIf="isPdf" class="pdf-container">
+                            <object 
+                                [data]="modalFilePath" 
+                                type="application/pdf"
+                                width="100%" 
+                                height="700vh"
+                                (load)="onPdfLoaded()"
+                                (error)="onPdfError()">
+                                <div class="pdf-fallback">
+                                    <p>Unable to display PDF. You can <a [href]="modalFilePath" target="_blank">open it in a new tab</a> 
+                                    or <a (click)="downloadPdf()" style="cursor: pointer">download it</a>.</p>
+                                </div>
+                            </object>
+                        </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Close click')">Close</button>
+                <button type="button" class="btn btn-primary" (click)="downloadPdf()"
+                    [disabled]="!selectedSlip || isDownloading">
+                    <span *ngIf="isDownloading" class="spinner-border spinner-border-sm me-1" role="status"
+                        aria-hidden="true"></span>
+                    <i *ngIf="!isDownloading" class="material-icons align-middle"
+                        style="font-size: 1.1rem;">download</i>
+                    {{ isDownloading ? 'Downloading...' : 'Download' }}
+                </button>
+            </div>
+        </ng-template>

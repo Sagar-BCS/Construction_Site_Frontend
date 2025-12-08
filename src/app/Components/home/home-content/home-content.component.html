@@ -1,0 +1,167 @@
+<div class="container-fluid mt-4">
+  <div class="row justify-content-center">
+
+
+    <div *ngIf="role === 'Employee' || role === 'Supervisor'" class="col-lg-10 mb-4">
+      <div class="card h-100" *ngIf="siteInfo$ | async as siteInfo">
+        <div class="card-header">
+          <h5 class="card-title mb-0 d-flex align-items-center"><i class="material-icons align-middle me-2">info</i>Site
+            Information</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <strong>Construction Site Name:</strong> {{ siteInfo.name }}
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>Site Location:</strong> {{ siteInfo.location }}
+              </div>
+              <a [href]="siteInfo.googleMapsUrl" target="_blank" class="btn btn-sm btn-outline-primary">
+                Open Map <i class="material-icons align-middle" style="font-size: 1.1rem;">open_in_new</i>
+              </a>
+            </li>
+            <li *ngIf="role != 'Supervisor'" class="list-group-item">
+              <strong>Reporting To:</strong> {{ siteInfo.supervisor }}
+            </li>
+            <li class="list-group-item">
+              <strong>Work for Today:</strong> {{ siteInfo.todayWork }}
+            </li>
+          </ul>
+
+        </div>
+      </div>
+    </div>
+    <!-- <div class="col-lg-10 mb-4">
+      <app-attendance-actions (onActionSuccess)="refreshAttendanceHistory()"></app-attendance-actions>
+    </div>
+    <div *ngIf="role === 'Supervisor'" class="col-lg-10 mb-4">
+      <app-add-work-schedule (onScheduleAdded)="refreshWorkSchedule()"></app-add-work-schedule>
+    </div> -->
+    <div *ngIf="role !== 'Employee'" class="col-lg-10 mb-4">
+      <div class="card h-100">
+        <div class="card-header ">
+          <h5 class="card-title mb-0 d-flex align-items-center">
+            <i class="material-icons align-middle me-2">calendar_today</i>
+            Number of Worker Present Today
+          </h5>
+        </div>
+        <div class="card-body  mt-0">
+          <app-others-attendance></app-others-attendance>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div *ngIf="role === 'Employee' || role === 'Supervisor'" class="col-lg-10 mb-4">
+      <div class="card h-100" *ngIf="workSchedule$ | async as schedule">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0 d-flex align-items-center"><i
+              class="material-icons align-middle me-2">schedule</i>Work Schedule</h5>
+          <button *ngIf="role === 'Supervisor'" class="btn btn-outline-primary" (click)="openAddScheduleModal()">
+            <i class="material-icons align-middle me-1" style="font-size: 1rem;">add</i>
+            Add Schedule
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Day</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">From</th>
+                  <th scope="col">To</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="schedule.yesterday">
+                  <td>Yesterday</td>
+                  <td>{{ schedule.yesterday.date }}</td>
+                  <td>{{ schedule.yesterday.timeFrom }}</td>
+                  <td>{{ schedule.yesterday.timeTo }}</td>
+                </tr>
+                <tr *ngIf="schedule.today" class="table-primary fw-bold">
+                  <td>Today</td>
+                  <td>{{ schedule.today.date }}</td>
+                  <td>{{ schedule.today.timeFrom }}</td>
+                  <td>{{ schedule.today.timeTo }}</td>
+                </tr>
+                <tr *ngIf="schedule.tomorrow">
+                  <td>Tomorrow</td>
+                  <td>{{ schedule.tomorrow.date }}</td>
+                  <td>{{ schedule.tomorrow.timeFrom }}</td>
+                  <td>{{ schedule.tomorrow.timeTo }}</td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div *ngIf="role === 'Employee' || role === 'Supervisor'" class="col-lg-10 mb-4">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0 d-flex align-items-center"><i
+              class="material-icons align-middle me-2">history_toggle_off</i>Attendance History</h5>
+          <button class="btn btn-outline-success" (click)="openAttendanceActionsModal()">
+            <i class="material-icons align-middle me-1" style="font-size: 1rem;">timer</i>
+            Mark Attendance
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Entry Time</th>
+                  <th scope="col">Exit Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let record of (attendanceHistory$ | async)">
+                  <td>{{ record.date }}</td>
+                  <td>{{ record.entryTime }}</td>
+                  <td>{{ record.exitTime }}</td>
+                </tr>
+                <tr *ngIf="!(attendanceHistory$ | async)?.length">
+                  <td colspan="3" class="text-center p-4">No recent attendance history found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<ng-template #addScheduleModalContent let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Add New Work Schedule</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <!-- The component is now inside the modal -->
+    <app-add-work-schedule (onScheduleAdded)="refreshWorkSchedule()"></app-add-work-schedule>
+  </div>
+</ng-template>
+
+<!-- Template for the 'Attendance Actions' Modal -->
+<ng-template #attendanceActionsModalContent let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Today's Attendance Actions</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <!-- The component is now inside the modal -->
+    <app-attendance-actions (onActionSuccess)="refreshAttendanceHistory()"></app-attendance-actions>
+  </div>
+</ng-template>

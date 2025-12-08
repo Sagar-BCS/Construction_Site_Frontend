@@ -1,0 +1,35 @@
+.task-group {
+  padding: 1rem;
+}
+
+.task-group-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e9ecef; 
+}
+
+.worker-assignment {
+  padding: 0.75rem 0;
+  
+  &:not(:last-child) {
+    border-bottom: 1px dashed #ced4da;
+  }
+}
+
+.border-top-dashed {
+  border-top: 1px dashed #ced4da;
+}
+
+
+
+
+.worker-assignment:hover .action-buttons {
+  opacity: 1;
+}
+
+
+.list-container {
+    border-radius: var(--bs-card-inner-border-radius);
+    overflow: hidden;
+}
+

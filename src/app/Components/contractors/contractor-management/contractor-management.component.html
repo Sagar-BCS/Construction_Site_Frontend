@@ -1,0 +1,56 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Contractor Management</h4>
+    <button class="btn btn-primary" (click)="openContractorModal(null)">
+      <i class="material-icons align-middle me-1">add</i> Add New Contractor
+    </button>
+  </div>
+
+  
+  <div class="card">
+    <div *ngIf="contractors$ | async as contractors; else loading" class="table-responsive">
+      <table *ngIf="contractors.length > 0; else noContractors" class="table table-striped mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Company</th>
+            <th>Phone</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let contractor of contractors">
+            <td>{{ contractor.contractorName }}</td>
+            <td>{{ contractor.company || 'N/A' }}</td>
+            <td>{{ contractor.phoneNumber || 'N/A' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-secondary me-2" (click)="openContractorModal(contractor)">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteContractor(contractor)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noContractors>
+        <p class="text-center p-4 text-muted">No contractors found.</p>
+      </ng-template>
+    </div>
+    <ng-template #loading>
+      <div class="text-center p-4"><div class="spinner-border text-primary"></div></div>
+    </ng-template>
+  </div>
+</div>
+
+
+
+<ng-template #contractorModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ selectedContractor ? 'Edit Contractor' : 'Add New Contractor' }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <app-contractor-form 
+      [contractorToEdit]="selectedContractor" 
+      (saveSuccess)="handleSaveSuccess()">
+    </app-contractor-form>
+  </div>
+</ng-template>

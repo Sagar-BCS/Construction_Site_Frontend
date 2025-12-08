@@ -1,0 +1,25 @@
+<div class="card">
+  <div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-md-5">
+        <label for="siteSelector" class="form-label mb-0"><strong>Select Construction Site:</strong></label>
+      </div>
+      <div class="col-md-7">
+        <div *ngIf="isLoadingSites" class="spinner-border spinner-border-sm"></div>
+        <ng-container *ngIf="sites$ | async as sites">
+          <select id="siteSelector" class="form-select" 
+                  [(ngModel)]="selectedSiteId" 
+                  (ngModelChange)="onSiteChange()"
+                  [disabled]="isLoadingSites || sites.length === 0">
+            <option [ngValue]="null" disabled>
+              {{ sites.length > 1 ? 'Choose a site to begin...' : (sites.length === 1 ? 'Site selected automatically' : 'No sites assigned') }}
+            </option>
+            <option *ngFor="let site of sites" [value]="site.siteID">
+              {{ site.siteName }}
+            </option>
+          </select>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

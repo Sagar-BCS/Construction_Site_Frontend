@@ -1,0 +1,46 @@
+
+.table-responsive {
+  max-height: 65vh; 
+  overflow-y: auto;
+}
+
+
+.sticky-table-header {
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bs-table-bg, white);
+  }
+}
+
+
+.dp-hidden {
+    width: 0;
+    margin: 0;
+    border: none;
+    padding: 0;
+}
+
+.custom-day {
+    text-align: center;
+    padding: 0.185rem 0.25rem;
+    display: inline-block;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 50%;
+}
+
+.custom-day.focused {
+    background-color: #e6e6e6;
+}
+
+.custom-day.range,
+.custom-day:hover {
+    background-color: rgb(2, 117, 216);
+    color: white;
+}
+
+.custom-day.faded {
+    background-color: rgba(13, 110, 253, 0.5); 
+}

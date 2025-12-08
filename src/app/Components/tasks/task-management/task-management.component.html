@@ -1,0 +1,159 @@
+<div class="container-fluid mt-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Task List</h4>
+    <button class="btn btn-primary" (click)="openModal()">
+      <i class="material-icons align-middle me-1">add</i> Add New Task
+    </button>
+  </div>
+
+  
+  <div *ngIf="isLoading" class="text-center p-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading tasks...</span>
+    </div>
+  </div>
+
+  
+  <div *ngIf="!isLoading">
+    
+    <ul ngbNav #nav="ngbNav" class="nav-tabs">
+      <li [ngbNavItem]="1">
+        <button ngbNavLink>Daily Tasks</button>
+        <ng-template ngbNavContent>
+          <div class="card card-tab-content">
+            
+            <ng-container *ngTemplateOutlet="taskTable; context: { $implicit: (dailyTasks$ | async) }"></ng-container>
+          </div>
+        </ng-template>
+      </li>
+      <!-- <li [ngbNavItem]="2">
+        <button ngbNavLink>Weekly Tasks</button>
+        <ng-template ngbNavContent>
+          <div class="card card-tab-content">
+            
+            <ng-container *ngTemplateOutlet="taskTable; context: { $implicit: (weeklyTasks$ | async) }"></ng-container>
+          </div>
+        </ng-template>
+      </li> -->
+    </ul>
+    <div [ngbNavOutlet]="nav" class="mt-4"></div>
+  </div>
+</div>
+
+
+
+<ng-template #taskTable let-tasks>
+  <div class="table-responsive">
+    <table *ngIf="tasks && tasks.length > 0; else noTasks" class="table table-striped table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Task Name</th>
+          <th>Required Trade</th>
+          <th>Required Skill Level</th>
+          <th>Description</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let task of tasks">
+          <td>{{ task.taskName }}</td>
+          <td>{{ task.subcategoryName }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-secondary': task.requiredSkillLevel === 'Unskilled',
+              'bg-info': task.requiredSkillLevel.includes('Semi'),
+              'bg-primary': task.requiredSkillLevel === 'Skilled'
+            }">{{ task.requiredSkillLevel }}</span>
+          </td>
+          <td>{{ task.description || 'N/A' }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-secondary me-2" (click)="openModal(task)" title="Edit Task">
+              <i class="material-icons align-middle" style="font-size: 1rem;">edit</i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="onDelete(task)" title="Delete Task">
+              <i class="material-icons align-middle" style="font-size: 1rem;">delete</i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <ng-template #noTasks>
+      <div class="text-center p-5 text-muted">
+        <p>No tasks found for this duration.</p>
+      </div>
+    </ng-template>
+  </div>
+</ng-template>
+
+<ng-template #taskModalContent let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ isEditMode ? 'Edit Task' : 'Add New Task' }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+
+  <div class="modal-body">
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="taskName" class="form-label">Task Name <span class="text-danger">*</span></label>
+        <input type="text" id="taskName" class="form-control" formControlName="taskName">
+        <ng-container *ngIf="taskForm.get('taskName') as control">
+
+          <div *ngIf="control.invalid && (control.touched || control.dirty)" class="form-text text-danger">
+            <div *ngIf="control.hasError('required')">
+              Task Name is required.
+            </div>
+
+          </div>
+        </ng-container>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Task Duration <span class="text-danger">*</span></label>
+        <div>
+          <div *ngFor="let duration of durationTypes" class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="durationType" [id]="'duration' + duration.id"
+              [value]="duration.id" formControlName="durationType">
+            <label class="form-check-label" [for]="'duration' + duration.id">{{ duration.name }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+
+        <label for="subcategoryIdOrName" class="form-label">Required Skill</label>
+        <app-subcategory-selector formControlName="subcategoryIdOrName"></app-subcategory-selector>
+        <small class="form-text text-muted">Leave blank if the task requires no specific skill.</small>
+        <ng-container *ngIf="taskForm.get('subcategoryIdOrName') as control">
+          <div *ngIf="control.invalid && (control.touched || control.dirty)" class="form-text text-danger">
+            <div *ngIf="control.hasError('selectionError')">
+              Please select an item from the list, or type and select the "+ Create" Option.
+            </div>
+          </div>
+        </ng-container>
+      </div>
+      <div class="mb-3">
+        <label for="requiredSkillLevel" class="form-label">Required Skill Level <span
+            class="text-danger">*</span></label>
+        <select id="requiredSkillLevel" class="form-select" formControlName="requiredSkillLevel">
+          <option [ngValue]="null" disabled>Select proficiency level...</option>
+          <option *ngFor="let level of skillLevels" [ngValue]="level.id">{{ level.name }}</option>
+        </select>
+      </div>
+
+
+      <div class="mb-3">
+        <label for="description" class="form-label">Description (Optional)</label>
+        <textarea id="description" class="form-control" formControlName="description" rows="3"
+          placeholder="e.g., Mixing cement..."></textarea>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancel</button>
+    <button type="submit" class="btn btn-primary" (click)="onSubmit()" [disabled]="isSubmitting">
+      <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update Task' : 'Save Task' }}</span>
+      <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status"></span>
+    </button>
+  </div>
+</ng-template>

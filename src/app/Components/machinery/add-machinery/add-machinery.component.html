@@ -1,0 +1,178 @@
+
+<form [formGroup]="machineryForm" (ngSubmit)="onSubmit()">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">{{ isEditMode ? 'Edit Machinery' : 'Add New Machinery' }}</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <!-- Main-->
+                <div class="col-md-4">
+                    <label for="machineryNumber" class="form-label">Machinery Number <span
+                            class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="machineryNumber" formControlName="machineryNumber">
+                    <ng-container *ngIf="machineryForm.get('machineryNumber') as control">
+                        <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                            class="form-text text-danger">
+                            <div *ngIf="control.hasError('required')">
+                                Machinery Number is required.
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+                <div class="col-md-4">
+                    <label for="machineryTypeID" class="form-label">Machinery Type <span
+                            class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <select class="form-select" id="machineryTypeID" formControlName="machineryTypeID">
+                            <option [ngValue]="null" disabled>Choose type...</option>
+                            <option *ngFor="let type of (machineryTypes$ | async)" [value]="type.machineryTypeID">{{
+                                type.typeName }}</option>
+                        </select>
+                        <button class="btn btn-outline-secondary d-flex align-items-center" type="button"
+                            (click)="openAddTypeModal(addTypeModalContent)">
+                            <i class="material-icons align-middle" style="font-size: 1.1rem;">add</i>
+                        </button>
+                    </div>
+                    <ng-container *ngIf="machineryForm.get('machineryTypeID') as control">
+                        <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                            class="form-text text-danger">
+                            <div *ngIf="control.hasError('required')">
+                                Machinery Type is required.
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+
+
+                <!--Ownership & Usage-->
+                <div class="col-md-4">
+                    <label class="form-label">Ownership Type <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-4 pt-2">
+                        <div class="form-check" *ngFor="let type of ownershipTypes">
+                            <input class="form-check-input" type="radio" [value]="type.id"
+                                formControlName="ownershipType" [id]="'owner' + type.id">
+                            <label class="form-check-label" [for]="'owner' + type.id">{{ type.name }}</label>
+                        </div>
+                    </div>
+                    <ng-container *ngIf="machineryForm.get('ownershipType') as control">
+                        <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                            class="form-text text-danger">
+                            <div *ngIf="control.hasError('required')">
+                                Ownership Type is required.
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+                    <select class="form-select" id="status" formControlName="status">
+                        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+                    </select>
+                    <ng-container *ngIf="machineryForm.get('status') as control">
+                        <div *ngIf="control.invalid && (control.touched || control.dirty)"
+                            class="form-text text-danger">
+                            <div *ngIf="control.hasError('required')">
+                                Status is required.
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Our -->
+            <div *ngIf="machineryForm.get('ownershipType')?.value === 0">
+                <h6 class="mb-3 text-primary">Details for Our Machinery</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Engine Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" formControlName="engineNumber">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Chassis Number</label>
+                        <input type="text" class="form-control" formControlName="chassisNumber">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">RC Book Number <span class="text-danger">*</span>
+                        </label><input type="text" class="form-control" formControlName="rcBookNumber">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Registration Date <span class="text-danger">*</span>
+                        </label><input type="date" class="form-control" formControlName="registrationDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Insurance Provider <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" formControlName="insuranceProvider">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Insurance Expiry Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" formControlName="insuranceExpiryDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">PUC Expiry Date</label>
+                        <input type="date" class="form-control" formControlName="pucExpiryDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tax Paid Till</label>
+                        <input type="date" class="form-control" formControlName="taxPaidTill">
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====Rental ===== -->
+            <div *ngIf="machineryForm.get('ownershipType')?.value === 1">
+                <h6 class="mb-3 text-primary">Details for Rental Machinery</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Owner Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" formControlName="ownerName">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Owner Phone Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" formControlName="ownerPhoneNumber">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Usage Type <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-4 pt-2">
+                            <div class="form-check" *ngFor="let type of usageTypes">
+                                <input class="form-check-input" type="radio" [value]="type.id"
+                                    formControlName="usageType" [id]="'usage' + type.id">
+                                <label class="form-check-label" [for]="'usage' + type.id">{{ type.name }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary" [routerLink]="appRoute.MACHINERY">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || machineryForm.invalid">
+                <span *ngIf="!isSubmitting">Save Machinery</span>
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm"></span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<ng-template #addTypeModalContent let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Add New Vehicle Type</h5>
+        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="mb-3">
+            <label for="newTypeName" class="form-label">Type Name</label>
+            <input type="text" class="form-control" id="newTypeName" [(ngModel)]="newMachineryTypeName"
+                (keyup.enter)="onSaveNewType(modal)">
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="onSaveNewType(modal)">Save</button>
+    </div>
+</ng-template>

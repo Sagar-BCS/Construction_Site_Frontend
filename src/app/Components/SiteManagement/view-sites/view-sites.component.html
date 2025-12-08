@@ -1,0 +1,53 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Site Management</h5>
+    <a class="btn btn-primary" [routerLink]="appRoute.ADD_SITE">
+      <i class="material-icons align-middle me-1">add</i> Add New Site
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Site Name</th>
+            <th>Location</th>
+            <th>Supervisor</th>
+            <th>Status</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let site of (sites$ | async)">
+            <td>{{ site.siteName }}</td>
+            <td>{{ site.location }}</td>
+            <td>{{ site.supervisorName }}</td>
+            <td>
+              <span class="badge" [ngClass]="site.isActive ? 'text-bg-success' : 'text-bg-danger'">
+                {{ site.isActive ? 'Active' : 'Disabled' }}
+              </span>
+            </td>
+            <td class="text-center ">
+              <a class="btn btn-sm btn-outline-primary me-2" [routerLink]="[appRoute.EDIT_SITE, site.siteID]">Edit</a>
+              <!-- <button class="btn btn-sm btn-outline-danger" (click)="onDelete(site.siteID)">Delete</button> -->
+              <!-- <button class="btn btn-sm" [ngClass]="site.isActive ? 'btn-outline-warning' : 'btn-outline-success'"
+                (click)="onToggleStatus(site)">
+                {{ site.isActive ? 'Disable' : 'Enable' }}
+              </button> -->
+              <a class="btn btn-sm btn-outline-info ms-2" [routerLink]="[appRoute.ASSIGN_SITE, site.siteID]" 
+              queryParamsHandling="preserve">Assign Users</a>
+              
+              <a [routerLink]="[appRoute.ASSIGN_WORKERS   , site.siteID, ]" 
+                 class="btn btn-sm btn-outline-info ms-2">
+                Assign Workers
+              </a>
+            </td>
+          </tr>
+          <tr *ngIf="!(sites$ | async)?.length">
+            <td colspan="4" class="text-center p-4">No sites found. Add one to get started!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0" *ngIf="site">Assign Users for: <span class="text-primary">{{ site.siteName }}</span></h5>
+    <h5 class="mb-0" *ngIf="!site">Loading...</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+
+
+      <div class="col-12 col-lg-5">
+        <div class="card">
+          <div class="card-header">
+          <h6 class="mb-0">Available Users</h6>
+          <input type="text" class="form-control form-control-sm mt-2" placeholder="Search..." 
+                   [(ngModel)]="availableFilter" (input)="filterAvailable()">
+          </div>
+          <!-- <form class="example-form">
+            <mat-form-field class="example-full-width">
+              <mat-label>Search Available Users</mat-label>
+              <input matInput [(ngModel)]="availableFilter" (input)="filterAvailable()"
+                [ngModelOptions]="{standalone: true}">
+            </mat-form-field>
+          </form> -->
+          
+          <div class="list-container card-body p-0">
+            <ul class="list-group list-group-flush">
+              <li *ngFor="let user of filteredAvailableUsers"
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                [class.active]="isSelected(user.id, 'available')" (click)="toggleSelection(user.id, 'available')">
+                <span>{{ user.fullName }}</span>
+                <span class="badge rounded-pill text-bg-secondary">{{ user.role }}</span>
+              </li>
+              <li *ngIf="filteredAvailableUsers.length === 0" class="list-group-item text-muted text-center">
+                No available users found.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+     
+
+
+
+      <div class="col-12 col-lg-2">
+
+        <div class="d-flex d-lg-none justify-content-center align-items-center my-3 gap-4">
+          <button class="btn btn-primary btn-lg" (click)="assign()" [disabled]="selectedToAssign.size === 0"
+            title="Assign">
+            <i class="material-icons">arrow_downward</i>
+          </button>
+          <button class="btn btn-secondary btn-lg" (click)="unassign()" [disabled]="selectedToUnassign.size === 0"
+            title="Unassign">
+            <i class="material-icons">arrow_upward</i>
+          </button>
+        </div>
+
+        <div class="d-none d-lg-flex flex-column justify-content-center align-items-center h-100 gap-3">
+          <button class="btn btn-primary " (click)="assign()"
+            [disabled]="selectedToAssign.size === 0" title="Assign">
+            <i class="material-icons m-1">east</i>
+          </button>
+          <button class="btn btn-secondary " (click)="unassign()"
+            [disabled]="selectedToUnassign.size === 0" title="Unassign">
+            <i class="material-icons m-1">west</i>
+          </button>
+        </div>
+      </div>
+
+
+      <div class="col-12 col-lg-5">
+        <div class="card h-100">
+          <div class="card-header">
+            <h6 class="mb-0">Assigned Users</h6>
+            <input type="text" class="form-control form-control-sm mt-2" placeholder="Search..." 
+                   [(ngModel)]="assignedFilter" (input)="filterAssigned()">
+                   </div>
+            <!-- <form class="example-form">
+              <mat-form-field class="example-full-width">
+                <mat-label>Search Assigned Users</mat-label>
+                <input matInput  [(ngModel)]="assignedFilter" (input)="filterAssigned()"
+                  [ngModelOptions]="{standalone: true}">
+              </mat-form-field>
+            </form> -->
+          
+          <div class="list-container card-body p-0">
+            <ul class="list-group list-group-flush">
+              <li *ngFor="let user of filteredAssignedUsers"
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                [class.active]="isSelected(user.id, 'assigned')" (click)="toggleSelection(user.id, 'assigned')">
+                <span>{{ user.fullName }}</span>
+                <span class="badge rounded-pill text-bg-secondary">{{ user.role }}</span>
+              </li>
+              <li *ngIf="filteredAssignedUsers.length === 0" class="list-group-item text-muted text-center">
+                No User are on this Site.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="card-footer d-flex justify-content-end gap-2" *ngIf="site">
+    <a [routerLink]="appRoute.VIEW_SITES" class="btn btn-secondary">Cancel</a>
+    <button class="btn btn-success" (click)="onSaveChanges()">Save Changes</button>
+  </div>
+</div>
+

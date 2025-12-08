@@ -1,0 +1,45 @@
+<div class="modal-header"><h4 class="modal-title">Start Log for {{ machineryNumber }}</h4>...</div>
+<div class="modal-body">
+  <form [formGroup]="startForm">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Site *</label>
+        <select class="form-select" formControlName="siteId">
+          <option [ngValue]="null">Select...</option>
+          <option *ngFor="let site of sites$ | async" [value]="site.siteID">{{site.siteName}}</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Operator</label>
+        <input type="text" class="form-control" formControlName="operatorName">
+      </div>
+      <!-- <div class="col-md-6">
+        <label class="form-label">Start Time</label>
+        <input type="datetime-local" class="form-control" formControlName="startTime">
+      </div> -->
+      <div class="col-md-6">
+        <label class="form-label">Start Date *</label>
+        <div class="input-group">
+            <input class="form-control" placeholder="yyyy-mm-dd" name="dp" formControlName="startDate" ngbDatepicker #d="ngbDatepicker">
+            <button class="btn btn-outline-secondary" (click)="d.toggle()" type="button"><i class="material-icons" style="font-size:1rem">calendar_today</i></button>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Start Time *</label>
+        <ngb-timepicker formControlName="startTime" [meridian]="meridian" [spinners]="false"></ngb-timepicker>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Start Reading</label>
+        <input type="number" class="form-control" formControlName="startReading">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Start Photo</label>
+        <input type="file" class="form-control" (change)="onFileSelected($event)">
+      </div>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancel</button>
+  <button type="button" class="btn btn-primary" (click)="onSave()" [disabled]="startForm.invalid || isSubmitting">Start Session</button>
+</div>
