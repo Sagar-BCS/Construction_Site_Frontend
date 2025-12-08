@@ -7,6 +7,12 @@ A responsive, and feature-rich frontend application built with Angular. This app
 > 🔩 **Backend API:** This frontend is designed to work with its dedicated .NET API. You can find the backend repository here:
 > **[Construction Site Backend API](https://github.com/Sagar-BCS/Construction_Site_BackEnd)**
 
+---
+
+> **This site currently live on (https://buildcore.in/)**
+> You can view Instruction folder for how to uses this site.
+
+
 ## ✨ Features
 
 - **Role-Based UI:** The user interface dynamically adapts to the logged-in user's role, showing only the relevant components and data.
