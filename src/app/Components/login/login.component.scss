@@ -15,11 +15,9 @@
 
 .login-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
-
-
 
 @media (max-width: 576px) {
   .card {
@@ -35,9 +33,6 @@
 .logo {
   max-width: 120px;
   height: auto;
-  // display: block;
-  // margin: 0 auto 1rem;
-  // object-fit: contain;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15));
 }
 

@@ -1,84 +1,288 @@
-<div class="container-fluid">
-  <div class="row justify-content-center align-items-center vh-100">
-    <div class="card shadow">
-      <div class="card-body p-4 p-md-5">
-        <div class="text-center mb-4">
-          <img src="Final.png" alt="Company Logo" class="logo img-fluid" />
+<div class="container-fluid min-vh-100 d-flex justify-content-center align-items-center bg-light py-4">
+  <div class="card shadow-sm border-0 rounded-4 login-card w-100">
+    <div class="card-body p-4 p-md-5">
+      <!-- Logo & Title -->
+      <div class="text-center mb-4">
+        <img src="Final.png" alt="Company Logo" class="logo img-fluid mb-2" />
+        <h4 class="fw-bold mb-1">Construction Portal</h4>
+        <p class="text-muted small mb-0">Please enter your credentials to login</p>
+      </div>
 
-          
-          
-          <h4 class="fw-bold">Construction Portal</h4>
-          <p class="text-muted">Please enter your credentials to login</p>
+      <!-- Login Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate autocomplete="on">
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email" class="form-label small fw-semibold">Email address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <span class="material-icons text-secondary fs-5">email</span>
+            </span>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              formControlName="email"
+              placeholder="Enter your email"
+              autocomplete="username"
+            />
+          </div>
+          <div
+            class="form-text text-danger"
+            *ngIf="formControls.email.errors?.['required'] && (formControls.email.touched || submitted)"
+          >
+            Email is required
+          </div>
+          <div
+            class="form-text text-danger"
+            *ngIf="formControls.email.errors?.['email'] && (formControls.email.touched || submitted)"
+          >
+            Please enter a valid email address
+          </div>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <span class="material-icons"> email </span>
-              </span>
-              <input
-                type="email"
-                class="form-control"
-                id="email"
-                formControlName="email"
-                placeholder="Enter your email"
-              />
-            </div>
-            <div
-              class="form-text text-danger"
-              *ngIf="formControls.email.errors?.['required'] && formControls.email.touched"
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label small fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <span class="material-icons text-secondary fs-5">lock</span>
+            </span>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              class="form-control"
+              id="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
             >
-              Email is Required
-            </div>
-            <div
-              class="form-text text-danger"
-              *ngIf="formControls.email.errors?.['email'] && formControls.email.touched"
-            >
-              Invalid Email
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <span class="material-icons">lock</span>
+              <span class="material-icons align-middle fs-5">
+                {{ showPassword ? 'visibility' : 'visibility_off' }}
               </span>
-              <input
-                [type]="showPassword ? 'text' : 'password'"
-                class="form-control"
-                id="password"
-                formControlName="password"
-                placeholder="Enter your password"
-              />
-              <button
-                class="btn btn-outline-secondary"
-                type="button"
-                (click)="showPassword = !showPassword"
-              >
-                <span class="material-icons align-middle" *ngIf="!showPassword"
-                  >visibility_off</span
-                >
-                <span class="material-icons align-middle" *ngIf="showPassword"
-                  >visibility</span
-                >
-              </button>
-            </div>
+            </button>
           </div>
-
-          <button
-            type="submit"
-            class="btn btn-primary w-100 py-2 mb-3"
-            [disabled]="loginForm.invalid"
+          <div
+            class="form-text text-danger"
+            *ngIf="formControls.password.errors?.['required'] && (formControls.password.touched || submitted)"
           >
-            Login
-          </button>
-        </form>
+            Password is required
+          </div>
+          <div
+            class="form-text text-danger"
+            *ngIf="formControls.password.errors?.['minlength'] && (formControls.password.touched || submitted)"
+          >
+            Password must be at least 8 characters
+          </div>
+        </div>
+
+        <!-- Remember me & Forgot Password -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="rememberMe"
+              formControlName="rememberMe"
+            />
+            <label class="form-check-label small" for="rememberMe">Remember me</label>
+          </div>
+          <a
+            href="javascript:void(0)"
+            class="small text-decoration-none"
+            (click)="snackBar.showError('Please contact your administrator to reset the password')"
+          >
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="btn btn-primary w-100 py-2 mb-3 fw-semibold"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="!isLoading">Login</span>
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          <span *ngIf="isLoading">Signing in...</span>
+        </button>
+      </form>
+
+      <!-- =========================================================================
+           [DEV ONLY: DEMO LOGIN - REMOVE BEFORE PRODUCTION]
+           Automatically hidden in production build (when environment.production is true).
+           ========================================================================= -->
+      <div *ngIf="showDemoAccounts" class="mt-3 pt-3 border-top">
+        <p class="text-center text-muted small fw-semibold text-uppercase mb-2" style="font-size: 0.75rem;">
+          Quick Demo Login
+        </p>
+        <div class="row g-2">
+          <div class="col-6">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+              (click)="fillDemoCredentials('admin')"
+              [disabled]="isLoading"
+              title="admin@gmail.com"
+            >
+              <span class="material-icons fs-6">admin_panel_settings</span>
+              <span>Admin</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+              (click)="fillDemoCredentials('employee')"
+              [disabled]="isLoading"
+              title="emp@gmail.com"
+            >
+              <span class="material-icons fs-6">person</span>
+              <span>Employee</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+              (click)="fillDemoCredentials('supervisor')"
+              [disabled]="isLoading"
+              title="sup@gmail.com"
+            >
+              <span class="material-icons fs-6">supervisor_account</span>
+              <span>Supervisor</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+              (click)="fillDemoCredentials('manager')"
+              [disabled]="isLoading"
+              title="manager@gmail.com"
+            >
+              <span class="material-icons fs-6">manage_accounts</span>
+              <span>Manager</span>
+            </button>
+          </div>
+        </div>
       </div>
+      <!-- =========================================================================
+           [END DEV ONLY: DEMO LOGIN]
+           ========================================================================= -->
+
+      <!-- Recruiter / Project Overview Trigger -->
+      <div class="text-center mt-3 pt-2">
+        <button
+          type="button"
+          class="btn btn-outline-dark btn-sm"
+          (click)="openProjectModal(projectModalTemplate)"
+        >
+          <span class="material-icons align-middle fs-6 me-1">info</span>
+          <span class="align-middle small">Project Details & Architecture</span>
+        </button>
+      </div>
+
+      <p class="text-center text-muted small mt-3 mb-0" style="font-size: 0.78rem;">
+        Having trouble signing in? Contact your administrator.
+      </p>
     </div>
   </div>
 </div>
 
+<!-- =========================================================================
+     Project Overview & Architecture Modal (Recruiter / Evaluator View)
+     Uses native Bootstrap 5 modal markup via NgbModal (zero custom CSS)
+     ========================================================================= -->
+<ng-template #projectModalTemplate let-modal>
+  <div class="modal-header bg-dark text-white">
+    <h5 class="modal-title h6 mb-0 d-flex align-items-center gap-2">
+      <span class="material-icons text-warning fs-5">domain</span>
+      <span>Construction Portal — Project Details</span>
+    </h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-4">
+    <p class="text-muted small mb-3">
+      Centralized enterprise operations platform engineered to track workforce attendance, equipment logs, multi-site assignments, and financial expenses in real time.
+    </p>
 
+    <h6 class="fw-bold small text-uppercase text-secondary mb-2">Core Features</h6>
+    <div class="list-group list-group-flush mb-3">
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-icons text-primary fs-5">engineering</span>
+          <strong>Track workers & attendance</strong>
+        </div>
+        <div class="small text-muted ms-4">Daily presence tracking, role verification, and salary slip generation.</div>
+      </div>
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-icons text-primary fs-5">construction</span>
+          <strong>Monitor machinery & site progress</strong>
+        </div>
+        <div class="small text-muted ms-4">Start/end operational run logs, breakdown tracking, and maintenance records.</div>
+      </div>
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-icons text-primary fs-5">insights</span>
+          <strong>Live reports and analytics</strong>
+        </div>
+        <div class="small text-muted ms-4">Chart.js visual analytics for expenses, labor distribution, and site performance.</div>
+      </div>
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-icons text-primary fs-5">assignment</span>
+          <strong>Site & Work Board Management</strong>
+        </div>
+        <div class="small text-muted ms-4">Multi-site assignment, contractor delegation, and daily execution boards.</div>
+      </div>
+    </div>
+
+    <h6 class="fw-bold small text-uppercase text-secondary mb-2">Role Access (Demo Accounts)</h6>
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <div class="p-2 border rounded bg-light small">
+          <div class="fw-bold text-dark">Admin</div>
+          <div class="text-muted" style="font-size: 0.75rem;">Global access, user & site management, financials</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="p-2 border rounded bg-light small">
+          <div class="fw-bold text-dark">Manager</div>
+          <div class="text-muted" style="font-size: 0.75rem;">Multi-site oversight, resource approvals, expense reviews</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="p-2 border rounded bg-light small">
+          <div class="fw-bold text-dark">Supervisor</div>
+          <div class="text-muted" style="font-size: 0.75rem;">Daily worker attendance, machinery logs, task updates</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="p-2 border rounded bg-light small">
+          <div class="fw-bold text-dark">Employee</div>
+          <div class="text-muted" style="font-size: 0.75rem;">Personal attendance logs, work schedule, salary slips</div>
+        </div>
+      </div>
+    </div>
+
+    <h6 class="fw-bold small text-uppercase text-secondary mb-2">Technical Architecture</h6>
+    <div class="d-flex flex-wrap gap-1">
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">Angular 19</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">Bootstrap 5</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">Angular Material</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">RxJS</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">Chart.js</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">JWT Auth</span>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis border">HTTP Interceptors</span>
+    </div>
+  </div>
+  <div class="modal-footer bg-light py-2">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="modal.close()">Close</button>
+  </div>
+</ng-template>
